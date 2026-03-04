@@ -45,8 +45,12 @@ export class GetAutofillCategorizeTransctionTransformer extends Transformer {
    * @returns {string}
    */
   public formattedAmount() {
+    const currencyCode =
+      this.options.firstUncategorizedTransaction?.account?.currencyCode ||
+      'DKK';
+
     return this.formatNumber(this.amount(), {
-      currencyCode: 'USD',
+      currencyCode,
       money: true,
     });
   }
@@ -124,10 +128,13 @@ export class GetAutofillCategorizeTransctionTransformer extends Transformer {
       this.options.firstUncategorizedTransaction?.recognizedTransaction
         ?.assignedCategory;
 
-    return (
-      assignedCategory ||
-      (this.isDepositTransaction() ? 'other_income' : 'other_expense')
-    );
+    if (assignedCategory === 'Expense') return 'OtherExpense';
+    if (assignedCategory === 'OwnerDrawings') return 'OwnerDrawing';
+    if (assignedCategory === 'OtherIncome') return 'OtherIncome';
+    if (assignedCategory === 'Deposit') return 'TransferFromAccount';
+    if (assignedCategory === 'InterestIncome') return 'OtherIncome';
+
+    return this.isDepositTransaction() ? 'OtherIncome' : 'OtherExpense';
   }
 
   /**
