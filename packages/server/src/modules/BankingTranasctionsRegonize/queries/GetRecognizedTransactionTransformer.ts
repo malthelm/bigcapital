@@ -92,7 +92,8 @@ export class GetRecognizedTransactionTransformer extends Transformer {
    * @returns {string}
    */
   public formattedAmount(transaction: any): string {
-    return this.formatNumber(transaction.formattedAmount, {
+    return this.formatNumber(transaction.amount, {
+      currencyCode: transaction.currencyCode || 'DKK',
       money: true,
     });
   }
@@ -173,8 +174,15 @@ export class GetRecognizedTransactionTransformer extends Transformer {
    * 
    * @returns {string}
    */
-  public assignedCategoryFormatted() {
-    return 'Other Income'
+  public assignedCategoryFormatted(transaction: any) {
+    const category = transaction.recognizedTransaction?.assignedCategory;
+
+    if (category === 'Expense') return 'Other Expense';
+    if (category === 'OwnerDrawings') return 'Owner Drawing';
+    if (category === 'OtherIncome') return 'Other Income';
+    if (category === 'Deposit') return 'Transfer';
+
+    return category || '';
   }
 
   /**
